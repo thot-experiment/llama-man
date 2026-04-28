@@ -6,6 +6,7 @@ import ini from 'ini';
 import { generateServerScript, writeServerScript } from './components/mk-start-server.mjs';
 import { generateDirectBats, writeDirectBats } from './components/mk-direct-bats.mjs';
 import { generateRoutedBats, writeRoutedBats } from './components/mk-routed-bats.mjs';
+import { generateOpencode, writeOpencode } from './components/mk-opencode.mjs';
 
 // Read the configuration file relative to this script's location
 const configPath = path.join(process.cwd(), 'llama-man.ini');
@@ -63,5 +64,22 @@ try {
   writeRoutedBats(routedResults);
 } catch (error) {
   console.error('Error generating routed batch scripts:', error.message);
+  process.exit(1);
+}
+
+// Generate opencode config
+try {
+  const host = config.server?.host || '127.0.0.1';
+  const port = config.server?.port || '8080';
+  const opencodeConfig = {
+    providerName: config.opencode?.providerName || 'llama.cpp',
+    npm: config.opencode?.npm || '@ai-sdk/openai-compatible',
+    providerLabel: config.opencode?.providerLabel || 'llama-server (local)',
+    baseURL: `http://${host}:${port}/v1`,
+  };
+  const jsonContent = generateOpencode(opencodeConfig, modelsIniContent);
+  writeOpencode(jsonContent);
+} catch (error) {
+  console.error('Error generating opencode config:', error.message);
   process.exit(1);
 }

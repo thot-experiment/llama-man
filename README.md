@@ -24,9 +24,10 @@ This single command generates all scripts in one pass.
 ## Setup
 
 1. Copy `llama-man.example.ini` to `llama-man.ini` and adjust the settings:
-   - `[server]` — host and port the server listens on
-   - `[engines]` — path to engines folder and default engine subfolder name
-   - `[models]` — path to models folder
+    - `[server]` — host and port the server listens on
+    - `[engines]` — path to engines folder and default engine subfolder name
+    - `[models]` — path to models folder
+    - `[opencode]` — provider config for opencode.ai integration
 
 2. Ensure `models.ini` exists with your model definitions (one `[section]` per model). The `[*]` section defines globals inherited by all models.
 
@@ -114,6 +115,11 @@ default = default  # Default engine subfolder name
 
 [models]
 path = ./models/   # Path to model files
+
+[opencode]
+provider-name = llama.cpp            # Provider key name
+npm = @ai-sdk/openai-compatible      # NPM package for the provider
+provider-label = llama-server (local) # Display label
 ```
 
 ### models.ini
@@ -139,6 +145,8 @@ top-k = 64
 ├── llama-man.mjs              # Main entry — generates all scripts
 ├── llama-man.ini              # Configuration
 ├── models.ini                 # Model definitions
+├── extras/
+│   └── opencode.jsonc         # opencode.ai provider config
 ├── scripts/
 │   └── start-server.bat       # Router server launcher
 ├── direct/
@@ -149,6 +157,7 @@ top-k = 64
     ├── mk-start-server.mjs    # Router script generator
     ├── mk-direct-bats.mjs     # Direct batch generator
     ├── mk-routed-bats.mjs     # Routed batch generator
+    ├── mk-opencode.mjs        # opencode.ai config generator
     ├── routed-launch.mjs      # Routed model launcher (health check + API)
     ├── evict-models.mjs       # Manual model unloader
     └── start-server.bat.jsts  # Router server batch template
@@ -156,11 +165,12 @@ top-k = 64
 
 ## Architecture
 
-`llama-man.mjs` is the orchestrator: each run reads both `llama-man.ini` and `models.ini`, then calls the component generators to produce all scripts. The three generation phases run sequentially:
+`llama-man.mjs` is the orchestrator: each run reads both `llama-man.ini` and `models.ini`, then calls the component generators to produce all scripts. The four generation phases run sequentially:
 
 1. **Router server** (`mk-start-server.mjs`) → `scripts/start-server.bat`
 2. **Direct batches** (`mk-direct-bats.mjs`) → `direct/*.bat`
 3. **Routed batches** (`mk-routed-bats.mjs`) → `routed/*.bat`
+4. **opencode config** (`mk-opencode.mjs`) → `extras/opencode.jsonc`
 
 The components are also importable if you want to use them standalone:
 
@@ -168,5 +178,6 @@ The components are also importable if you want to use them standalone:
 import { generateDirectBats, writeDirectBats } from './components/mk-direct-bats.mjs';
 import { generateRoutedBats, writeRoutedBats } from './components/mk-routed-bats.mjs';
 import { generateServerScript, writeServerScript } from './components/mk-start-server.mjs';
+import { generateOpencode, writeOpencode } from './components/mk-opencode.mjs';
 import { launchModel } from './components/routed-launch.mjs';
 ```
