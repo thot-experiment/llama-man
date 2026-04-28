@@ -18,10 +18,14 @@ try {
 // Parse configuration using proper INI parser
 const config = ini.parse(configContent);
 
-// Generate and write the server script
+// Generate and write the server script for scripts folder
 try {
   const generatedContent = generateServerScript(config);
   writeServerScript(generatedContent, './scripts/start-server.bat');
+  
+  // Also generate for direct folder
+  const directGeneratedContent = generateServerScript(config);
+  writeServerScript(directGeneratedContent, './direct/start-server.bat');
 } catch (error) {
   console.error('Error generating server script:', error.message);
   process.exit(1);
