@@ -18,13 +18,13 @@ export function generateServerScript(config) {
     throw new Error('Missing required engines configuration: path or default');
   }
 
-  // Build the final configuration from INI values
+  // Build the final configuration from INI values - adjust paths for generated script location
   const finalConfig = {
     host: config.server.host,
     port: config.server.port,
-    llama_server_path: path.join(config.engines.path, config.engines.default, 'llama-server.exe'),
-    preset_ini: config.server.preset_ini || './models.ini',
-    run_ini: config.server.run_ini || './tmp/run_models.ini'
+    llama_server_path: path.join('..', config.engines.path, config.engines.default, 'llama-server.exe'),
+    preset_ini: path.join('../', config.server.preset_ini || 'models.ini'),
+    run_ini: path.join('../', config.server.run_ini || 'tmp/run_models.ini')
   };
 
   // Template function that creates a JavaScript template string and evaluates it
