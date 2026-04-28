@@ -1,13 +1,24 @@
-# Ignore all files in models, engines, control, direct, and routed directories
+tmp/*
+junk/*
+# Ignore all files in models, engines, components, direct, routed, and extras directories
 models/*
 engines/*
-control/*
+components/*
 direct/*
 routed/*
+extras/*
 
 # But keep the directories themselves (for git)
 !models/.gitkeep
 !engines/.gitkeep
-!control/.gitkeep
+!components/.gitkeep
 !direct/.gitkeep
 !routed/.gitkeep
+!extras/.gitkeep
+
+# Ignore node_modules directory
+node_modules/
+
+# Ignore configuration files
+llama-man.ini
+models.ini

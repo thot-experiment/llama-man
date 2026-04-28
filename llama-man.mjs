@@ -4,6 +4,8 @@ import fs from 'fs';
 import path from 'path';
 import ini from 'ini';
 import { generateServerScript, writeServerScript } from './components/mk-start-server.mjs';
+import { generateDirectBats, writeDirectBats } from './components/mk-direct-bats.mjs';
+import { generateRoutedBats, writeRoutedBats } from './components/mk-routed-bats.mjs';
 
 // Read the configuration file relative to this script's location
 const configPath = path.join(process.cwd(), 'llama-man.ini');
@@ -22,11 +24,44 @@ const config = ini.parse(configContent);
 try {
   const generatedContent = generateServerScript(config);
   writeServerScript(generatedContent, './scripts/start-server.bat');
-  
-  // Also generate for direct folder
-  const directGeneratedContent = generateServerScript(config);
-  writeServerScript(directGeneratedContent, './direct/start-server.bat');
 } catch (error) {
   console.error('Error generating server script:', error.message);
+  process.exit(1);
+}
+
+// Read models.ini and generate direct batch scripts
+const modelsIniPath = path.join(process.cwd(), 'models.ini');
+let modelsIniContent = '';
+try {
+  modelsIniContent = fs.readFileSync(modelsIniPath, 'utf-8');
+} catch (error) {
+  console.error('Error reading models.ini:', error.message);
+  process.exit(1);
+}
+
+const modelsConfig = ini.parse(modelsIniContent);
+
+try {
+  const launcherConfig = {
+    port: config.server?.port || '8080',
+    host: config.server?.host || '0.0.0.0'
+  };
+  const enginesConfig = {
+    path: config.engines?.path || './engines/',
+    default: config.engines?.default || 'default'
+  };
+  const results = generateDirectBats(modelsIniContent, launcherConfig, enginesConfig);
+  writeDirectBats(results);
+} catch (error) {
+  console.error('Error generating direct batch scripts:', error.message);
+  process.exit(1);
+}
+
+// Generate routed batch scripts
+try {
+  const routedResults = generateRoutedBats(modelsIniContent);
+  writeRoutedBats(routedResults);
+} catch (error) {
+  console.error('Error generating routed batch scripts:', error.message);
   process.exit(1);
 }
