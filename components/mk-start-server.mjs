@@ -9,22 +9,22 @@ import path from 'path';
  * @returns {string} Generated batch file content
  */
 export function generateServerScript(config) {
-  // Default values
-  const defaults = {
-    host: '127.0.0.1',
-    port: '8080',
-    llama_server_path: './engines/default/llama-server.exe',
-    preset_ini: './models.ini',
-    run_ini: './tmp/run_models.ini'
-  };
+  // Validate required configuration values
+  if (!config.server || !config.server.host || !config.server.port) {
+    throw new Error('Missing required server configuration: host or port');
+  }
+  
+  if (!config.engines || !config.engines.path || !config.engines.default) {
+    throw new Error('Missing required engines configuration: path or default');
+  }
 
-  // Merge with defaults
+  // Build the final configuration from INI values
   const finalConfig = {
-    host: config.server?.host || defaults.host,
-    port: config.server?.port || defaults.port,
-    llama_server_path: (config.engines?.path || './engines/') + (config.engines?.default || 'default') || defaults.llama_server_path,
-    preset_ini: config.server?.preset_ini || defaults.preset_ini,
-    run_ini: config.server?.run_ini || defaults.run_ini
+    host: config.server.host,
+    port: config.server.port,
+    llama_server_path: path.join(config.engines.path, config.engines.default, 'llama-server.exe'),
+    preset_ini: config.server.preset_ini || './models.ini',
+    run_ini: config.server.run_ini || './tmp/run_models.ini'
   };
 
   // Template function that creates a JavaScript template string and evaluates it

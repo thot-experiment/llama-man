@@ -19,5 +19,10 @@ try {
 const config = ini.parse(configContent);
 
 // Generate and write the server script
-const generatedContent = generateServerScript(config);
-writeServerScript(generatedContent, './scripts/start-server.bat');
+try {
+  const generatedContent = generateServerScript(config);
+  writeServerScript(generatedContent, './scripts/start-server.bat');
+} catch (error) {
+  console.error('Error generating server script:', error.message);
+  process.exit(1);
+}
