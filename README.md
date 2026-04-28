@@ -6,6 +6,8 @@ A collection of scripts and batch files that make managing and running llama.cpp
 
 DISCLAIMER: This repo was written *mostly* by a combination of Qwens and Gemmas running locally, not cloud AIs were used in the creation of this repo. 
 
+I assume you have a llama.cpp installed in `.\engines\default` and models in `.\models`.
+
 ## Quick Start
 
 make sure deps are installed
