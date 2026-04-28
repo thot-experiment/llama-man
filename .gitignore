@@ -1,0 +1,13 @@
+# Ignore all files in models, engines, control, direct, and routed directories
+models/*
+engines/*
+control/*
+direct/*
+routed/*
+
+# But keep the directories themselves (for git)
+!models/.gitkeep
+!engines/.gitkeep
+!control/.gitkeep
+!direct/.gitkeep
+!routed/.gitkeep
